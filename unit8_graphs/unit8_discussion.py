@@ -33,7 +33,23 @@ def bfs(graph, start):
     - How BFS differs from depth-first traversal.
     """
 
-    pass
+    if not graph or start not in graph:
+        return []
+
+    visited = {start}
+    # A queue is used because it uses FIFO which in this case will search one layer before moving onto the next
+    queue = deque([start])
+    order = []
+    while queue:
+        current = queue.popleft()
+        order.append(current)
+        # Neighbors are added to the queue keeps track of which are not visited
+        for neighbor in graph.get(current, []):
+            if neighbor not in visited:
+                visited.add(neighbor)
+                queue.append(neighbor)
+    return order
+    # BFS is not DFS. DFS dives first, rather than BFS's search of each level first
 
 
 def main():
@@ -50,8 +66,19 @@ def main():
     # 4. Clearly display the graph structure.
     # 5. Use comments to explain what the nodes and edges represent.
 
+    campus_graph = {
+        "Club": ["Church", "Bar"],
+        "Church": ["Club", "Library", "Event Hall"],
+        "Bar": ["Club", "Stadium", "Cafe"],
+        "Library": ["Church", "Cafe"],
+        "Event Hall": ["Church"],
+        "Stadium": ["Bar"],
+        "Cafe": ["Bar", "Library"],
+    }
     print("\n=== GRAPH STRUCTURE ===")
-    print("TODO: Create and display a graph.")
+    print("Nodes: [Edges]")
+    print(campus_graph)
+
 
     # ===============================
     # TODO (Student): BFS TRAVERSAL
@@ -65,8 +92,18 @@ def main():
     # 5. Add at least one additional node or edge
     #    and demonstrate the updated traversal.
 
+    start_node = "Club"
+    traversal_order = bfs(campus_graph, start_node)
+
     print("\n=== BFS TRAVERSAL ===")
-    print("TODO: Perform and explain BFS traversal.")
+    print(f"Starting from '{start_node}': {traversal_order}")
+    campus_graph["Diner"] = ["Library"]
+    campus_graph["Library"].append("Diner")
+
+    updated_order = bfs(campus_graph, start_node)
+    print("Added node 'Diner' connected to 'Library'.")
+    print(f"Updated BFS order from '{start_node}': {updated_order}")
+
 
     # ===============================
     # TODO (Student): EDGE CASES
@@ -84,8 +121,23 @@ def main():
     # Explain what happens in each case.
 
     print("\n=== EDGE CASE TESTS ===")
-    print("TODO: Demonstrate and explain edge cases.")
-
+    # Edge case: Disconnected graph
+    disconnected_graph = {
+        "A": ["B"],
+        "B": ["A"],
+        "C": ["D"],
+        "D": ["C"],
+    }
+    print(
+        f"1. Disconnected graph starting at 'A': {bfs(disconnected_graph, 'A')} "
+        "-> Only reaches the connected elements {'A', 'B'}; 'C' and 'D' are unreachable from 'A'."
+    )
+    # Edge case: Missing start node
+    missing_start = "Missing"
+    print(
+        f"2. Missing start node ('{missing_start}'): {bfs(campus_graph, missing_start)} "
+        "-> Returns an empty list safely."
+    )
 
 
 if __name__ == "__main__":
